@@ -27,7 +27,14 @@ public class EmprestimoService {
         this.colaboradorRepository = colaboradorRepository;
     }
 
-    public List<Emprestimo> listar() {
+    public List<Emprestimo> listar(Boolean atrasados) {
+
+        if (Boolean.TRUE.equals(atrasados)) {
+            return emprestimoRepository
+                    .findByDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(
+                            LocalDate.now());
+        }
+
         return emprestimoRepository.findAll();
     }
 
@@ -49,6 +56,14 @@ public class EmprestimoService {
 
         if (!colaboradorRepository.existsById(colaboradorId)) {
             throw new IllegalStateException("Colaborador não existe");
+        }
+
+        if (emprestimoRepository
+                .existsByColaboradorIdAndDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(
+                        colaboradorId,
+                        LocalDate.now())) {
+
+            throw new IllegalStateException("Colaborador possui empréstimo atrasado");
         }
 
         equipamento.emprestar();

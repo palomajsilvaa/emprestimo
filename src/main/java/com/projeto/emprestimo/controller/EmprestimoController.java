@@ -18,8 +18,10 @@ public class EmprestimoController {
     }
 
     @GetMapping
-    public List<Emprestimo> listar() {
-        return service.listar();
+    public List<Emprestimo> listar(
+            @RequestParam(required = false) Boolean atrasados) {
+
+        return service.listar(atrasados);
     }
 
     @GetMapping("/{id}")
