@@ -1,5 +1,7 @@
 package com.projeto.emprestimo.service;
 
+import com.projeto.emprestimo.exception.ConflitoException;
+import com.projeto.emprestimo.exception.NaoEncontradoException;
 import com.projeto.emprestimo.model.Emprestimo;
 import com.projeto.emprestimo.model.Equipamento;
 import com.projeto.emprestimo.repository.ColaboradorRepository;
@@ -41,7 +43,7 @@ public class EmprestimoService {
     public Emprestimo buscar(Long id) {
         return emprestimoRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalStateException("Empréstimo não encontrado"));
+                        new NaoEncontradoException("Empréstimo não encontrado"));
     }
 
     public List<Emprestimo> listarDoColaborador(Long colaboradorId) {
@@ -52,10 +54,10 @@ public class EmprestimoService {
 
         Equipamento equipamento = equipamentoRepository.findById(equipamentoId)
                 .orElseThrow(() ->
-                        new IllegalStateException("Equipamento não encontrado"));
+                        new NaoEncontradoException("Equipamento não encontrado"));
 
         if (!colaboradorRepository.existsById(colaboradorId)) {
-            throw new IllegalStateException("Colaborador não existe");
+            throw new NaoEncontradoException("Colaborador não existe");
         }
 
         if (emprestimoRepository
@@ -63,7 +65,7 @@ public class EmprestimoService {
                         colaboradorId,
                         LocalDate.now())) {
 
-            throw new IllegalStateException("Colaborador possui empréstimo atrasado");
+            throw new ConflitoException("Colaborador possui empréstimo atrasado");
         }
 
         equipamento.emprestar();
@@ -82,7 +84,7 @@ public class EmprestimoService {
         Equipamento equipamento = equipamentoRepository
                 .findById(emprestimo.getEquipamentoId())
                 .orElseThrow(() ->
-                        new IllegalStateException("Equipamento não encontrado"));
+                        new NaoEncontradoException("Equipamento não encontrado"));
 
         emprestimo.devolver(LocalDate.now());
         equipamento.devolver();

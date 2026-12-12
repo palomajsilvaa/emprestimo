@@ -1,5 +1,7 @@
 package com.projeto.emprestimo.service;
 
+import com.projeto.emprestimo.exception.ConflitoException;
+import com.projeto.emprestimo.exception.NaoEncontradoException;
 import com.projeto.emprestimo.model.Equipamento;
 import com.projeto.emprestimo.model.TipoEquipamento;
 import com.projeto.emprestimo.repository.EmprestimoRepository;
@@ -44,13 +46,13 @@ public class EquipamentoService {
     public Equipamento buscar(Long id) {
         return repository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalStateException("Equipamento não encontrado"));
+                        new NaoEncontradoException("Equipamento não encontrado"));
     }
 
     public Equipamento cadastrar(Equipamento equipamento) {
 
         if (repository.existsByPatrimonio(equipamento.getPatrimonio())) {
-            throw new IllegalStateException("Patrimônio já cadastrado");
+            throw new ConflitoException("Patrimônio já cadastrado");
         }
 
         equipamento.setDisponivel(true);
@@ -71,7 +73,7 @@ public class EquipamentoService {
     public void remover(Long id) {
 
         if (emprestimoRepository.existsByEquipamentoId(id)) {
-            throw new IllegalStateException("Equipamento tem histórico");
+            throw new ConflitoException("Equipamento tem histórico");
         }
 
         repository.deleteById(id);
